@@ -1,22 +1,19 @@
-# Render blueprint: one free Docker web service.
-# The secrets are entered in the Render dashboard (sync: false keeps them out of git).
-# DEMO_READONLY=1 makes the public link read-only: samples and Reset work, reviews and
-# uploads are refused unless the request sends ADMIN_TOKEN in an X-Admin-Token header.
-# Without DATABASE_URL the app uses SQLite on the container's disk, which a free
-# instance loses on every restart; point it at a Postgres database to keep run history.
+# Render blueprint: one free Docker web service. Deploy it in one click with the button in README.md.
+# Nothing has to be filled in: without DATABASE_URL the app keeps its data in SQLite on the container's
+# disk (re-seeded on every start; a free instance loses that disk when it restarts or sleeps), and without
+# ANTHROPIC_API_KEY the built-in text parser reads the PDFs. Add either one later in the service's
+# Environment tab: DATABASE_URL (for example a free Neon Postgres) keeps the run history; the API key
+# turns on the Claude reader.
+# DEMO_READONLY=0 lets visitors upload their own PDF and decide reviews. Set it to 1 to make the link
+# read-only (samples and Reset still work), for example once an API key is added; ADMIN_TOKEN then lets
+# one person still upload and review with an X-Admin-Token header.
 services:
   - type: web
-    name: invoice-desk
+    name: zamp-invoice-desk
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/config
     envVars:
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: DATABASE_URL
-        sync: false
       - key: DEMO_READONLY
-        value: "1"
-      - key: ADMIN_TOKEN
-        sync: false
+        value: "0"

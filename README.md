@@ -15,6 +15,8 @@ description), but that text can't change the outcome.
 Built for the Zamp AI Solutions Analyst case study (problem statement 1: AP invoice processing).
 The reasoning behind each choice is in [DECISIONS.md](DECISIONS.md).
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/MNJXT/ZAMP-Invoice-Desk-)
+
 ## 60-second tour
 
 - **Run** (`/`): drop a PDF or press **Run** on a sample. The eight stages appear one by one
@@ -117,43 +119,36 @@ All optional.
 | `MAX_UPLOAD_MB` | `10` | Largest upload accepted. |
 | `MAX_PAGES` | `10` | Longest PDF accepted. |
 | `AI_READS_PER_HOUR` | `60` | Cap on Claude reads per hour, to protect the API key. Over it, a run is held as "AI reader hourly limit reached". |
-| `DEMO_READONLY` | off | On (`1`, `true`, `yes` or `on`): uploads and review decisions are refused with a message (403), and the pages say so. The sample invoices still run, every page can be viewed, and **Reset demo data** stays available (it only restores the opening ledger and keeps the run history, so a public demo can always be put back). Use it on a public link; `render.yaml` turns it on. Off: `0`, `false`, `no`, `off` or unset. Any other value is treated as on, with a warning in the log. |
+| `DEMO_READONLY` | off | On (`1`, `true`, `yes` or `on`): uploads and review decisions are refused with a message (403), and the pages say so. The sample invoices still run, every page can be viewed, and **Reset demo data** stays available (it only restores the opening ledger and keeps the run history, so a public demo can always be put back). `render.yaml` leaves it off, so visitors can try their own PDF (without an API key that costs nothing); turn it on to protect a key or the demo state. Off: `0`, `false`, `no`, `off` or unset. Any other value is treated as on, with a warning in the log. |
 | `ADMIN_TOKEN` | none | Only with `DEMO_READONLY` on: a request with the header `X-Admin-Token` set to this value can still upload and review. The browser pages never send it, so use it from the command line (see below). ASCII only: a value with other characters is ignored, with a warning in the log. On its own it changes nothing. |
 | `PORT` | `8000` | Port in the Docker image (Render sets it). |
 
-## Deploy: Render (free) with a Neon Postgres database (free)
+## Deploy: Render (free), in one click
 
-A free Render instance loses its disk whenever it restarts or goes to sleep, so the SQLite
-file would vanish. Neon gives a free Postgres database that keeps the run history.
-
-1. **Put the project in its own Git repository.** `render.yaml` must be at the repository
-   root, so push the `invoice-desk` folder itself (not its parent). Commit `samples/*.pdf`:
-   the Docker image copies them. `.gitignore` already leaves out `.venv/` and `data/`.
-2. **Create the database.** Sign in at neon.tech, create a project (pick a US region), and
-   copy the connection string from the dashboard. It looks like
-   `postgresql://user:password@ep-....neon.tech/neondb?sslmode=require`. The app adds the
-   driver name itself; paste the string as it is.
-3. **Create the web service.** At dashboard.render.com choose **New → Blueprint**, connect the
-   repository and confirm. Render reads `render.yaml` (one free Docker web service, health
-   check `/api/config`, `DEMO_READONLY=1`) and asks for the secret values:
-   - `ANTHROPIC_API_KEY`: your key.
-   - `DATABASE_URL`: the Neon connection string.
-   - `ADMIN_TOKEN` (optional): a long random string of your own; it lets you upload and review
-     from the command line with an `X-Admin-Token` header while the link is read-only.
-4. **Deploy and check.** The first build takes a few minutes. Open the service URL: the chip
-   should say "AI reader: Claude Opus 5.5". Run the scanned Merrow sample once; its read stage
-   details show the model and token counts. The tables are created and the opening ledger is
+1. **Deploy.** Press the **Deploy to Render** button at the top of this page (or, at
+   dashboard.render.com, choose **New → Blueprint** and pick this repository), sign in and
+   confirm. Render reads `render.yaml`: one free Docker web service, health check `/api/config`,
+   uploads on (`DEMO_READONLY=0`). Nothing has to be filled in. The first build takes a few
+   minutes; the service URL then shows the app, with the tables created and the opening ledger
    seeded on the first start.
+2. **Check it.** The chip at the top right says "Text parser — no AI key" (or "AI reader:
+   Claude Opus 5.5" once a key is set). Run a sample: the stages fill in and end in a decision.
+3. **Optional: keep the run history.** A free Render instance loses its disk whenever it
+   restarts or goes to sleep, so the SQLite file starts again from the opening ledger. For a
+   history that lasts, create a free Postgres database at neon.tech (pick a US region), copy
+   its connection string (`postgresql://user:password@ep-....neon.tech/neondb?sslmode=require`;
+   the app adds the driver name itself) and add it as `DATABASE_URL` in the service's
+   **Environment** tab.
+4. **Optional: the Claude reader.** Add `ANTHROPIC_API_KEY` in the same tab, set a monthly
+   spend limit on the key's workspace in the Claude Console, and consider `DEMO_READONLY=1`
+   so visitors can't spend it by uploading (samples and **Reset demo data** keep working;
+   `ADMIN_TOKEN` lets you still upload and review from the command line, for example
+   `curl -X POST -H "X-Admin-Token: <token>" -F file=@invoice.pdf https://<your-app>.onrender.com/api/runs`).
 5. **Before a demo, press Reset demo data** on the Data page. The dashboard totals then start
    again from zero; older runs stay in the list, tagged "Before reset" (the filter chips still
    count them). Run numbers keep counting, so the duplicate's headline names a later run than
-   #1. For an empty run list and run numbers from #1, use a fresh database instead (a new Neon
-   database or branch, or delete `data/` locally).
-6. **The public link is read-only.** `render.yaml` sets `DEMO_READONLY=1`. Set it to `0` in the
-   service's environment on Render for the recording, and back to `1` after: with it on, nobody
-   can upload, approve or reject, but anyone (you included) can press **Reset demo data**, no
-   token needed. `ADMIN_TOKEN` is for uploads and reviews from the command line, for example:
-   `curl -X POST -H "X-Admin-Token: <token>" -F file=@invoice.pdf https://<your-app>.onrender.com/api/runs`.
+   #1. For an empty run list and run numbers from #1, use a fresh database instead (restart the
+   free instance without `DATABASE_URL`, a new Neon database or branch, or delete `data/` locally).
 
 ### Keeping the free instance awake
 
@@ -168,7 +163,7 @@ change.) Two options:
   minutes. Free instance hours are limited per month, so turn the monitor off after the
   review window.
 
-Neon's free database also pauses when idle and wakes on the first query (well under a
+With `DATABASE_URL` set, Neon's free database also pauses when idle and wakes on the first query (well under a
 second). The app tests each pooled connection before using it (`pool_pre_ping`) and replaces a
 dead one; there is no retry if the very first connection fails.
 
@@ -184,8 +179,8 @@ dead one; there is no retry if the very first connection fails.
   read at Claude Opus 5.5 prices. The read stage shows the real token counts for every run;
   check the first few and adjust the spend limit.
 - **Don't upload real invoices to the public demo.** There is no login. Without
-  `DEMO_READONLY`, anyone with the link can upload and approve held invoices. With it on (the
-  deployed blueprint turns it on), uploads and review decisions are refused, but **Reset demo
+  `DEMO_READONLY` (the blueprint leaves it off), anyone with the link can upload and approve held
+  invoices. With it on, uploads and review decisions are refused, but **Reset demo
   data** still works for anyone (it restores only the opening ledger and keeps the history), and
   running any sample still calls Claude, one read per run (the hourly cap still applies). Either way, `/api/runs` lists the runs' numbers and
   file names, so any uploaded PDF can be opened by anyone with the link. Uploaded files are sent

@@ -208,8 +208,10 @@ page, but uploads and review decisions are refused with a plain message, and the
 up front. **Reset demo data** stays open, so the public demo can always be put back to the
 scripted start (it keeps the run history). The owner can still upload and review with an
 `X-Admin-Token` header matching `ADMIN_TOKEN`. An unrecognised `DEMO_READONLY` value counts as
-on (with a warning in the log), so a typo never leaves a public link open. `render.yaml` sets
-it. FastAPI's generated API pages (`/docs`) are off.
+on (with a warning in the log), so a typo never leaves a public link open. `render.yaml` leaves
+it off while the deployment has no API key: uploads then cost nothing, so reviewers can try their
+own PDF, and Reset puts the demo back. Turning it on is one environment variable. FastAPI's
+generated API pages (`/docs`) are off.
 
 ## 4. The tolerance policy
 

@@ -195,7 +195,7 @@
         <ul>
           <li><strong>Server and pages.</strong> Python with FastAPI; the pages are plain HTML, CSS and JavaScript, with no build step.</li>
           <li><strong>Reading.</strong> Claude answers in a fixed JSON schema (structured outputs), so the rules always get the same fields. Without an API key, a built-in parser reads the PDF’s text layer instead.</li>
-          <li><strong>Storage.</strong> SQLAlchemy Core: a SQLite file locally, Postgres when deployed (one Docker image, for example on Render with a Neon database).</li>
+          <li><strong>Storage.</strong> SQLAlchemy Core: a SQLite file by default, or Postgres when <code>DATABASE_URL</code> is set (one Docker image, for example on Render, with a Neon database for a lasting history).</li>
           <li><strong>Tests.</strong> About 300 automated tests, no API key needed: every rule and finding, the demo sequence through the real API, the text parser on every sample, uploads, reviews, resets and the read-only mode.</li>
         </ul>
       </section>

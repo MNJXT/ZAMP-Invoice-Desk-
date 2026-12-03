@@ -1,7 +1,7 @@
 """Database: tables, first-start seeding, demo reset, runs and the ledger.
 
-SQLAlchemy Core (no ORM), so the same code runs on SQLite locally and on
-Postgres when deployed. Storage conventions:
+SQLAlchemy Core (no ORM), so the same code runs on SQLite (the default) and on
+Postgres (when DATABASE_URL points at one). Storage conventions:
 - timestamps are ISO-8601 UTC text, e.g. "2026-12-02T09:30:00.123+00:00";
 - money is exact decimal text ("4827.95"), never a float;
 - values that come from a document are Text, so an odd value can't overflow a column;

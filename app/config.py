@@ -2,7 +2,7 @@
 
 Every setting has a default, so the app runs with no configuration at all:
 SQLite in ./data and the text parser (no AI key needed), with every action open
-(a local demo). A public deployment sets DEMO_READONLY=1 to turn off reviews and
+(a local demo). A public deployment can set DEMO_READONLY=1 to turn off reviews and
 uploads (samples and Reset stay open), and ADMIN_TOKEN to let one person still use them.
 Tests may change attributes on `settings` directly (e.g. with pytest's monkeypatch).
 """
