@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data · Invoice Desk</title>
+  <meta name="description" content="Approved vendors, purchase orders and the ledger that every invoice is checked against.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+  <script src="/static/data.js" defer></script>
+</head>
+<body data-page="data">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>Reference data</h1>
+        <p class="lede">The purchase orders, ledger and approved vendors that every invoice is checked against. Approving an invoice posts it to the ledger and lowers what is left on its PO.</p>
+      </div>
+      <div class="data-meta">
+        <span id="data-meta"></span>
+        <button type="button" class="btn btn-danger" id="reset-open">Reset demo data</button>
+      </div>
+    </div>
+
+    <div id="data-root"></div>
+
+    <dialog class="confirm" id="reset-dialog" aria-labelledby="reset-title">
+      <div class="dialog-body">
+        <h2 id="reset-title">Reset demo data?</h2>
+        <p>Restores POs and the ledger to the starting state. Run history is kept.</p>
+        <p class="dialog-note">Invoices still waiting for review are closed, because they were checked against the old ledger.</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="reset-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger-solid" id="reset-confirm">Reset demo data</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

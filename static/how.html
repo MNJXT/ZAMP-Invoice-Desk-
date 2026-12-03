@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works · Invoice Desk</title>
+  <meta name="description" content="The eight stages, the payment policy and what Invoice Desk does not check.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-page="how">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>How it works</h1>
+        <p class="lede">Invoice Desk checks a vendor invoice against the approved vendor list, the open purchase orders and the payment ledger. It ends with Approved, Needs review or Rejected, plus the reason, who owns the next step and what to do.</p>
+      </div>
+    </div>
+
+    <div class="how">
+      <div class="how-intro">
+        <section class="card card-pad principle" aria-labelledby="principle-title">
+          <h2 id="principle-title">AI reads. Rules decide.</h2>
+          <p>Claude only turns the PDF into fields: vendor, invoice and PO numbers, dates, line items and totals. Every decision after that is a plain rule, and every explanation on screen is written in the rule that fired, not by the AI. A sentence may quote text printed on the document, such as the vendor’s name, but that can’t change the outcome.</p>
+          <p>If the AI misreads a number so that the invoice no longer adds up, the arithmetic checks hold it for a person; on a digital PDF the invoice number and total must also appear in the PDF’s own text. A scan has no text layer to compare with, and the run says so.</p>
+        </section>
+        <section class="card card-pad prose" aria-labelledby="approved-title">
+          <h2 id="approved-title">What “Approved” means</h2>
+          <p>Cleared for payment and posted to the ledger, so the purchase order’s balance goes down. It does not mean paid: payment runs in another system.</p>
+          <p>Nothing is posted for Needs review or Rejected. A reviewer can approve a held invoice with a note, and that posts it.</p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="stages-title">
+        <div class="card-head">
+          <div>
+            <h2 id="stages-title">The eight stages</h2>
+            <p class="card-sub">Every run goes through these in order. After a rejection the remaining checks are skipped (Decide &amp; record still runs); after a hold they keep going, so every problem shows up at once.</p>
+          </div>
+        </div>
+        <ol class="how-stages">
+          <li>
+            <span class="n">1</span>
+            <div>
+              <h3>Receive file <span class="tag">Rules</span></h3>
+              <p>Checks that the file really is a PDF (not a renamed file), that it opens, isn’t encrypted and has at most 10 pages. Fingerprints it and notes which pages have a text layer and which are scans.</p>
+              <p class="stops">Rejects files that can’t be read.</p>
+            </div>
+          </li>
+          <li class="ai">
+            <span class="n">2</span>
+            <div>
+              <h3>Read invoice <span class="tag tag-ai">AI</span></h3>
+              <p>Claude reads the PDF and returns what is printed: vendor, invoice and PO numbers, dates, service period, line items and totals. It is told to copy, never calculate, and to flag anything it can’t read. Without an AI key, a text parser reads digital PDFs instead (it can’t read a scan, so a scan is held). It takes the vendor’s name from the top of the document, never from the body.</p>
+              <p class="stops">Holds the invoice if the reader fails.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div>
+              <h3>Check the reading <span class="tag">Rules</span></h3>
+              <p>Confirms the document is an invoice and that the invoice number, vendor, total and line items are there, with an amount on every line (printed, or quantity × price) unless it is a no-charge row (the other lines already make up the subtotal), and the amount due when a deposit is deducted. Checks the arithmetic, within a cent: quantity × price per line, lines to subtotal, subtotal plus tax to total, total minus deposit to amount due (or, when the Total line already has the deposit taken off, subtotal plus tax minus deposit to total, and the amount due equal to the total). With no Total line, the amount due itself must equal subtotal plus tax minus deposit. Last, the amount asked for must equal the lines plus tax minus any deposit. For digital PDFs, the invoice number and total must also appear in the PDF’s own text.</p>
+              <p class="stops">Rejects statements, other non-invoices and negative amounts (credits). Holds missing, unreadable or unverified values.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">4</span>
+            <div>
+              <h3>Match vendor <span class="tag">Rules</span></h3>
+              <p>Looks the name up on the approved vendor list, including known aliases. Only exact matches count; similar names are shown as suggestions, never accepted.</p>
+              <p class="stops">Holds invoices from vendors that aren’t on the list.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">5</span>
+            <div>
+              <h3>Find purchase order <span class="tag">Rules</span></h3>
+              <p>Finds the PO printed on the invoice and checks that it belongs to this vendor and is still open. It also checks that the invoice isn’t dated before the PO was raised, and that a monthly bill’s month falls inside the PO’s service period. If no PO is printed and the vendor has exactly one open PO, that PO is suggested, but a buyer still has to confirm it.</p>
+              <p class="stops">Holds missing, unknown, closed or wrong-vendor POs, invoices dated before their PO, and months outside a monthly PO’s period.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">6</span>
+            <div>
+              <h3>Duplicate check <span class="tag">Rules</span></h3>
+              <p>Compares with every invoice already posted and every invoice waiting for review from the same vendor: the same invoice number (ignoring suffixes such as -R, REV2 or COPY), a second bill for the same month on a monthly PO, or, on a one-off PO, the same amount again under another invoice number. It also looks for the same items billed for the same amount on another of the vendor’s POs, among invoices already posted and invoices waiting for review. When the PO was only inferred, a possible duplicate is a note for the buyer, not a hold.</p>
+              <p class="stops">Rejects exact duplicates. Holds possible ones and possible re-bills for a side-by-side check.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">7</span>
+            <div>
+              <h3>Compare with PO <span class="tag">Rules</span></h3>
+              <p>Checks the currency, matches each invoice line to a PO line by its description, then checks quantities, unit prices, what is left on the PO, any deposit already paid and the price tolerance. Sales tax is noted separately because PO amounts are net of tax.</p>
+              <p class="stops">Holds another currency, charges that aren’t on the PO, billing beyond the PO, prices outside tolerance and tax above the Texas maximum.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">8</span>
+            <div>
+              <h3>Decide &amp; record <span class="tag">Rules</span></h3>
+              <p>Picks the most important finding as the headline, names who owns the next step and what to do, and posts approved invoices to the ledger.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="outcomes" aria-label="The three outcomes">
+        <div class="card card-pad">
+          <span class="pill pill-approved pill-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Approved</span>
+          <p>Every check passed. Cleared for payment and posted to the ledger.</p>
+        </div>
+        <div class="card card-pad">
+          <span class="pill pill-needs_review pill-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v8"/><path d="M12 18h.01"/></svg>Needs review</span>
+          <p>Something needs a person. The decision says what, who owns it (AP clerk, buyer or procurement) and the next step.</p>
+        </div>
+        <div class="card card-pad">
+          <span class="pill pill-rejected pill-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>Rejected</span>
+          <p>Not payable as sent: an exact duplicate, a document that isn’t an invoice, or a file that can’t be read.</p>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section class="card card-pad prose" aria-labelledby="policy-title">
+          <h2 id="policy-title">The payment policy</h2>
+          <ul>
+            <li><strong>Price tolerance.</strong> Prices may sit above the PO prices by up to the lower of 3% of the PO total and $250. It caps the total difference, not each unit’s: $2.40 more on 100 bundles counts as $240. The allowance is per PO, not per invoice: price differences already accepted on earlier invoices for the same PO, and charges a reviewer accepted, use it up. Billing more than a lump-sum line’s price counts as a price difference too.</li>
+            <li><strong>No new charges.</strong> Tolerance covers small price changes, never a charge that isn’t on the PO, such as an expedite fee.</li>
+            <li><strong>Balance and quantity.</strong> An invoice can’t ask for more than is left on the PO, valued at PO prices, or for more units than were ordered.</li>
+            <li><strong>Deposits.</strong> A deposit deducted on an invoice must match the deposits on record for that PO.</li>
+            <li><strong>Tax.</strong> PO amounts are net of sales tax. Tax on the invoice is shown as a note and paid with the invoice, unless it is more than 8.25% of the subtotal, the highest rate in Texas.</li>
+            <li><strong>Currency.</strong> Every PO is in US dollars. An invoice in another currency is held; one that names no currency is taken as US dollars; one that prints two currencies is held, because which one is billed is unclear.</li>
+            <li><strong>Missing PO.</strong> If the vendor has exactly one open PO, it is suggested and the amounts are checked against it, but the invoice still waits for the buyer to confirm.</li>
+            <li><strong>Dates.</strong> An invoice can’t be dated before the PO it bills, and a monthly PO pays only for the months of its service period. Both are held for the buyer.</li>
+            <li><strong>Approving a held invoice.</strong> A reviewer’s approval posts what the rules worked out. If the PO has been billed again since the check, the approval is refused and the invoice has to be run again. It is also refused if it would bill the PO past what was ordered, or pay more, before tax, than the PO lines it bills are worth plus the price tolerance still left on the PO. It is also refused if the duplicate check, run again against the ledger as it is now, finds a duplicate or re-bill the run didn’t show, or if its price rises on the dearer lines alone are more than the tolerance left. So a reviewer can accept an agreed price or charge only inside the tolerance, and an accepted charge uses the tolerance up: after CS-7702’s $240 rush fee is approved, $10 is left on PO-5107.</li>
+          </ul>
+        </section>
+
+        <section class="card card-pad prose" aria-labelledby="priority-title">
+          <h2 id="priority-title">Which problem leads</h2>
+          <p>When several things are wrong, the headline is the first one in this list, except that a reason to reject always comes before a reason to hold. The rest are shown as other findings.</p>
+          <ol class="priority">
+            <li>File can’t be read <code>unreadable_file</code></li>
+            <li>Not an invoice <code>not_invoice</code></li>
+            <li>Reader failed <code>read_failed</code></li>
+            <li>Key fields or line amounts missing <code>read_incomplete</code></li>
+            <li>Fields unreadable <code>read_unreadable</code></li>
+            <li>Arithmetic doesn’t add up <code>arithmetic</code></li>
+            <li>Not found in the PDF text <code>read_unverified</code></li>
+            <li>No invoice number <code>missing_invoice_number</code></li>
+            <li>Vendor not approved <code>vendor_unknown</code></li>
+            <li>Already processed <code>duplicate_exact</code></li>
+            <li>Already waiting for review <code>duplicate_pending</code></li>
+            <li>Possible duplicate <code>duplicate_possible</code></li>
+            <li>Possible re-bill on another PO <code>rebill_other_po</code></li>
+            <li>No service month on a monthly PO <code>period_missing</code></li>
+            <li>PO not found <code>po_not_found</code></li>
+            <li>PO belongs to another vendor <code>po_vendor_mismatch</code></li>
+            <li>PO closed <code>po_closed</code></li>
+            <li>No PO on the invoice <code>po_missing</code></li>
+            <li>Invoice dated before its PO <code>invoice_before_po</code></li>
+            <li>Month outside the PO’s period <code>period_outside_po</code></li>
+            <li>Another currency <code>currency_mismatch</code></li>
+            <li>Deposit doesn’t match <code>deposit_mismatch</code></li>
+            <li>Charge not on the PO <code>charge_not_on_po</code></li>
+            <li>More than is left on the PO <code>over_balance</code></li>
+            <li>More units than ordered <code>over_quantity</code></li>
+            <li>Price above tolerance <code>price_over_tolerance</code></li>
+            <li>Tax above the Texas maximum <code>tax_over_rate</code></li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="card card-pad prose" aria-labelledby="scope-title">
+        <h2 id="scope-title">Assumptions and what’s left out</h2>
+        <ul>
+          <li><strong>No goods receipt.</strong> There are no delivery records in this demo, so Approved means the invoice matches the PO, not that the goods or services arrived.</li>
+          <li><strong>No bank details or payment.</strong> Paying the vendor happens in another system.</li>
+          <li><strong>One invoice per PDF</strong>, up to 10 pages and 10 MB. Every PO is in US dollars and every delivery address is in Texas.</li>
+          <li><strong>Lines are matched by their wording.</strong> The POs have no item codes, so an invoice line counts as a PO line when its description is close enough. A real system would match item codes.</li>
+          <li><strong>Only invoices are processed.</strong> Statements, quotes, receipts and credit notes are rejected as not an invoice.</li>
+          <li><strong>Reviewers type their name.</strong> There are no user accounts in this demo.</li>
+          <li><strong>Reset demo data</strong> puts the POs and the ledger back to the starting point so the demo can be run again. Run history is kept, and open reviews from before the reset are closed. The dashboard totals count only the runs since the last reset.</li>
+          <li><strong>Public demo.</strong> When the app runs in read-only mode, anyone can run the sample invoices and look around, but uploads and review decisions are turned off; Reset demo data still works, so the demo can always be started again.</li>
+        </ul>
+        <p>The reasoning behind each choice is written up in DECISIONS.md in the project.</p>
+      </section>
+
+      <section class="card card-pad prose" aria-labelledby="built-title">
+        <h2 id="built-title">How it’s built</h2>
+        <ul>
+          <li><strong>Server and pages.</strong> Python with FastAPI; the pages are plain HTML, CSS and JavaScript, with no build step.</li>
+          <li><strong>Reading.</strong> Claude answers in a fixed JSON schema (structured outputs), so the rules always get the same fields. Without an API key, a built-in parser reads the PDF’s text layer instead.</li>
+          <li><strong>Storage.</strong> SQLAlchemy Core: a SQLite file locally, Postgres when deployed (one Docker image, for example on Render with a Neon database).</li>
+          <li><strong>Tests.</strong> About 300 automated tests, no API key needed: every rule and finding, the demo sequence through the real API, the text parser on every sample, uploads, reviews, resets and the read-only mode.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

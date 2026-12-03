@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run · Invoice Desk</title>
+  <meta name="description" content="Upload a vendor invoice PDF and watch each check run, from reading to decision.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+  <script src="/static/index.js" defer></script>
+</head>
+<body data-page="run">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>Process an invoice</h1>
+        <p class="lede">Upload a PDF or run a sample. AI reads the document, then plain rules check it against vendors, purchase orders and the ledger, one stage at a time.</p>
+      </div>
+    </div>
+
+    <div class="run-layout">
+      <div class="stack">
+        <section class="card card-pad" aria-labelledby="upload-title">
+          <h2 id="upload-title">Upload an invoice</h2>
+          <p class="card-sub">A PDF from a vendor, digital or scanned.</p>
+          <div class="dropzone" id="dropzone">
+            <div class="dz-icon" aria-hidden="true"></div>
+            <p class="dz-title" id="dz-title">Drag a PDF here</p>
+            <p class="dz-or">or</p>
+            <button type="button" class="btn btn-primary" id="choose-file">Choose a PDF</button>
+            <p class="dz-hint" id="dz-hint">PDF only · up to 10 MB · up to 10 pages</p>
+          </div>
+          <input type="file" id="file-input" class="visually-hidden" accept=".pdf,application/pdf" tabindex="-1" aria-hidden="true">
+          <div class="field-error" id="upload-error" role="alert" hidden></div>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="samples-title">
+          <h2 id="samples-title">Sample invoices</h2>
+          <p class="card-sub">Run the demo set in order: one clean invoice, then three pairs that look alike but end differently.</p>
+          <div id="samples" class="samples"></div>
+        </section>
+      </div>
+
+      <div id="run-view" class="run-main"></div>
+    </div>
+  </main>
+</body>
+</html>

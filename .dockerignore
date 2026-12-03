@@ -1,0 +1,13 @@
+# Keep the Docker build context small: the image only needs requirements.txt, app/, static/ and samples/.
+.git/
+.venv/
+venv/
+data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+tools/
+docs/
+*.db
+.env

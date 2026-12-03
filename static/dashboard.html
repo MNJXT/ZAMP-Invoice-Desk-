@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Invoice Desk</title>
+  <meta name="description" content="Every invoice run with its status, decision and review state.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="lede">Every invoice run with its decision, newest first. Open a run to see each stage it went through.</p>
+      </div>
+      <span class="live" id="live"><span class="live-dot" aria-hidden="true"></span>Loading…</span>
+    </div>
+
+    <section class="kpis" id="kpis" aria-label="Totals"></section>
+
+    <section class="card" id="runs-card" aria-labelledby="runs-title">
+      <div class="toolbar">
+        <h2 id="runs-title" class="visually-hidden">Runs</h2>
+        <div class="chips" id="filters" role="group" aria-label="Filter runs by status"></div>
+        <a class="btn btn-sm" href="/">Run an invoice</a>
+      </div>
+      <div id="runs-body" class="runs-body"></div>
+    </section>
+  </main>
+</body>
+</html>
